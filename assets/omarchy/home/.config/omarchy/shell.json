@@ -1,6 +1,6 @@
 {
   "bar": {
-    "background": "glassy",
+    "background": "opaque",
     "layout": {
       "center": [
         {
@@ -19,28 +19,35 @@
         {
           "cities": [
             {
-              "name": "Sao Paulo",
+              "lat": -20.84889,
+              "lon": -41.11278,
+              "name": "Cachoeiro de Itapemirim",
+              "region": "Espírito Santo, BR",
               "zone": "America/Sao_Paulo"
+            },
+            {
+              "lat": 40.71427,
+              "lon": -74.00597,
+              "name": "New York",
+              "region": "US",
+              "zone": "America/New_York"
             },
             {
               "name": "London",
               "zone": "Europe/London"
             },
             {
-              "name": "Dubai",
-              "zone": "Asia/Dubai"
-            },
-            {
               "name": "Tokyo",
               "zone": "Asia/Tokyo"
             },
             {
-              "name": "Los Angeles",
-              "zone": "America/Los_Angeles"
+              "name": "Dubai",
+              "zone": "Asia/Dubai"
             }
           ],
           "hour24": true,
-          "id": "omarchy.elsewhen"
+          "id": "omarchy.elsewhen",
+          "units": "C"
         },
         {
           "id": "omarchy.weather"
@@ -83,6 +90,9 @@
           "id": "omarchy.network"
         },
         {
+          "id": "omarchy.mv7plus"
+        },
+        {
           "id": "omarchy.audio"
         },
         {
@@ -98,13 +108,16 @@
   },
   "dock": {
     "pinned": [
-      "org.gnome.Nautilus",
+      "folio",
       "foot",
       "omacalc",
       "omawrite",
       "google-chrome",
-      "com.anthropic.Claude"
-    ]
+      "com.anthropic.Claude",
+      "antigravity-ide",
+      "chrome-cfccoalechlhcpalhfoldmfmfaobcccd-Default"
+    ],
+    "visibility": "hidden"
   },
   "idle": {
     "lock": 1800,
@@ -113,9 +126,6 @@
   "plugins": [
     {
       "id": "cateim.window-switcher"
-    },
-    {
-      "id": "cateim.arranjo-telas"
     },
     {
       "id": "io.voxtype.settings"

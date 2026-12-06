@@ -15,7 +15,12 @@
 # pedido de conexão ("create_relay requested", uns 400 ms antes de o arranjo ser guardado), e
 # não só do processo "selfdesk --cm", que nasce tarde demais para isso.
 # Fim de sessão: o "selfdesk --cm" sai com a última conexão.
-# Para religar usa "hyprctl reload", que relê o monitors.lua (o arranjo fica num lugar só).
+# Para religar usa "hyprctl reload", que relê o monitors.lua e, por cima dele, o arranjo salvo pelo
+# painel Display do Omarchy (~/.local/state/omarchy/monitors/settings, desde a 4.6).
+# O notebook vai para a origem 0x0 durante a sessão: o xdg-desktop-portal-hyprland informa toda
+# tela compartilhada em (0,0) e o RustDesk mira o mouse por essa posição (rustdesk#15731). O
+# painel da 4.6 guarda o arranjo a partir do canto da tela mais acima, então com o LG acima o
+# eDP-1 fica fora da origem (256x1080). O "hyprctl reload" do fim da sessão devolve a posição.
 # Avisa por notificação quando desliga as telas, com o IP da conexão: em 05/11/2026 o CortenDesk
 # reconectou sozinho e deixou uma sessão aberta por 46 min sem ninguém saber por que o LG não
 # voltava. Se uma tela for ligada à mão durante a sessão (painel Display), o serviço deixa ligada
@@ -92,13 +97,26 @@ avisar() {  # $1: título, $2: texto
   notify-send -a SelfDesk -i SelfDesk "$1" "$2" 2>/dev/null || true
 }
 
+# Põe o notebook em 0x0 (ver o cabeçalho). Só a posição: o hl.monitor mescla na regra que já tem
+# o nome eDP-1, e modo e escala ficam. Retorna 0 só se moveu; desligado ou já na origem, 1.
+notebook_na_origem() {  # $1: o que disparou
+  local pos
+  pos=$(hyprctl monitors -j | jq -r --arg n "$TELA_NOTEBOOK" '.[] | select(.name == $n) | "\(.x)x\(.y)"')
+  [[ -n $pos && $pos != 0x0 ]] || return 1
+  hyprctl eval "hl.monitor({ output = \"$TELA_NOTEBOOK\", position = \"0x0\" })" >/dev/null || return 1
+  echo "$1: $TELA_NOTEBOOK de $pos para 0x0"
+}
+
 desligar_extras() {  # $1: o que disparou
-  local alvos alvo
+  local alvos alvo moveu=false
   mapfile -t alvos < <(telas_extras)
-  (( ${#alvos[@]} > 0 )) || return 1
   for alvo in "${alvos[@]}"; do
     hyprctl eval "hl.monitor({ output = \"$alvo\", disabled = true })" >/dev/null || return 1
   done
+  # Depois de desligar as outras, para o notebook não passar por cima de uma tela ainda ligada.
+  notebook_na_origem "$1" && moveu=true
+  (( ${#alvos[@]} > 0 )) || $moveu || return 1
+  (( ${#alvos[@]} > 0 )) || return 0
   echo "$1: desligadas ${alvos[*]#desc:}"
   if [[ -z $desligou_em ]]; then
     desligou_em=$SECONDS

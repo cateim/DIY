@@ -17,11 +17,6 @@ require("default.hypr.omarchy")
 -- defaults so package updates can improve the defaults without rewriting your
 -- ~/.config/hypr files.
 require("hypr.monitors")
--- Arranjo das telas (plugin cateim.arranjo-telas): posição, modo e orientação das telas externas
--- por mescla nas regras do monitors.lua, lidas de ~/.config/hypr/monitors-arranjo.tsv. O pcall
--- segura qualquer erro do módulo, e o resto da config (atalhos inclusive) roda mesmo assim.
-local arranjo_ok, arranjo_erro = pcall(function() require("hypr.monitors-arranjo").aplicar() end)
-if not arranjo_ok then print("monitors-arranjo: " .. tostring(arranjo_erro)) end
 require("hypr.input")
 require("hypr.bindings")
 require("hypr.looknfeel")
