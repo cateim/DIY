@@ -356,6 +356,8 @@ Tudo o que não é arquivo do espelho, na ordem em que faz sentido numa reinstal
 
     No console do OCI, no usuário que o CLI vai usar: **API keys** → **Add API key** → **Paste a public key**, cole e adicione. Grave em `~/.oci/config` o trecho que o console mostra (**Configuration file preview**), com `key_file=~/.oci/oci_api_key.pem`, rode `chmod 600 ~/.oci/config` e teste com `oci iam region-subscription list`. Prefira um usuário com o mínimo de permissão que o uso pede. O `~/.oci` nunca entra no DIY: a chave privada dá acesso à conta.
 
+15. **Ícones dos apps**: `omarchy icons set Original`, depois de escolher o tema. Desde o Omarchy 4.6 o conjunto padrão é o Papercraft, que redesenha os ícones dos apps nas cores do tema (no Hackerman, tudo verde); o Original mantém o ícone de cada app. A escolha fica em `~/.local/state/omarchy/current/icons.name`, fora do `files.txt`.
+
 ---
 
 ## Parte 6: Mantendo o DIY em dia

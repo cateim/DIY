@@ -23,7 +23,7 @@
 	helper = /usr/lib/git-core/git-credential-libsecret
 [credential "https://github.com"]
 	helper = 
-	helper = !<<HOME>>/.local/share/mise/installs/gh/2.103.3/gh_2.103.3_linux_amd64/bin/gh auth git-credential
+	helper = !/usr/bin/gh auth git-credential
 [credential "https://gist.github.com"]
 	helper = 
-	helper = !<<HOME>>/.local/share/mise/installs/gh/2.103.3/gh_2.103.3_linux_amd64/bin/gh auth git-credential
+	helper = !/usr/bin/gh auth git-credential

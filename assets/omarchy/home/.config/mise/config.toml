@@ -1,2 +1,5 @@
 
 [settings.upgrade]
+
+[tools]
+node = "26.14.0"
