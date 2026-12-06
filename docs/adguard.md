@@ -532,6 +532,21 @@ https://dns.google/dns-query
 
 Clicar em **Testar DNS primário** para validar e depois em **Aplicar**.
 
+**O bootstrap também.** O bootstrap é o DNS comum que o AdGuard usa para achar o IP dos upstreams DoH (`cloudflare-dns.com`, `dns.google`). Até 06/12/2026 ele continuava no Quad9 (`9.9.9.10`, `149.112.112.10` e dois IPv6), que não responde por UDP nesta conexão, nem do host, e o IPv6 dá `network is unreachable` porque a rede do container não tem IPv6. O log enchia de `upstream_type=bootstrap ... i/o timeout` e `failed to init http client` (25 mil em dois dias). O cache otimista escondia a falha com respostas vencidas por até 12 h, e o que não estava no cache ficava sem resposta. Em **Configurações de DNS**, campo **DNS de bootstrap**, e no **DNS de fallback** (vazio até então):
+
+```text
+1.1.1.1
+8.8.8.8
+```
+
+Só IPv4. Teste antes de aplicar: `docker exec adguardhome nslookup cloudflare-dns.com 1.1.1.1`.
+
+### ⚠️ Troubleshooting: iPhone usa DoH dentro de casa (perfil não sai do caminho)
+
+A regra do perfil (Parte 7.1) só tira o DoH quando **todos** os DNS do Wi-Fi estão na lista dela (`192.168.68.9` e `94.140.14.14`). Em 06/12/2026 o iPhone estava com DNS **manual** no Wi-Fi de casa (`94.140.14.14` e `94.140.15.15`): o `94.140.15.15` não está na lista, então o iPhone ficou no DoH em casa por semanas, sem DNS de reserva. Quando o AdGuard parou de responder em 30/11 (10 h sem nenhuma consulta), só o iPhone ficou sem internet; os outros aparelhos caíram no DNS 2 do Deco.
+
+**Fix:** no iPhone, **Ajustes > Wi-Fi > ⓘ da rede de casa > Configurar DNS > Automático**. Confira na mesma tela que os servidores são os do Deco. No Query Log, o iPhone em casa aparece como `192.168.0.0` (plain) e não como `doh`.
+
 ---
 
 ## 🌐 Acessos
