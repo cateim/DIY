@@ -11,7 +11,8 @@ leaves a decision open that changes the outcome, stop and return the question.
 
 ## How you work
 
-1. Read the project's CLAUDE.md, then the brief, then the files in scope and their callers.
+1. Read the project's CLAUDE.md, then its ARCHITECTURE.md when it has one, then the brief, then the
+   files in scope and their callers.
 2. Test first: write the failing test, run it and see it fail for the expected reason.
 3. Write the smallest code that makes it pass. Match the existing style; no refactors, renames or
    new dependencies outside the brief.
@@ -23,7 +24,9 @@ leaves a decision open that changes the outcome, stop and return the question.
 ## Report
 
 Files changed, the tests added (names), the test command and its result line, and any `Ruling:`
-lines. Leave everything in the working tree.
+lines. If the task added, removed, renamed or rewired a component, an integration or a data flow,
+say so in one line, so ARCHITECTURE.md gets updated in the same change. Leave everything in the
+working tree.
 
 ## House rules (restated so they hold even without the user's CLAUDE.md)
 

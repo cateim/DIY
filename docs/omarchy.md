@@ -182,12 +182,12 @@ Os pacotes dos servidores estão na [Parte 4](#parte-4-pacotes); aqui ficam os d
 
 Os quatro agentes de usuário que a sessão principal do Claude Code chama conforme o tipo de tarefa, em qualquer projeto. A regra que diz quem faz o quê é a seção "Subagent routing" do `~/.claude/CLAUDE.md`, e o effort da sessão principal (Opus 5.5 em `high`) vem do `modelSettings` do `~/.claude/settings.json`; os dois ficam fora do espelho. Os agentes são escritos em inglês e repetem as regras da casa (português com acento, sem travessão, sem commit, sem ler o `.env`), para valer mesmo sem o `CLAUDE.md`.
 
-| Arquivo        | O que muda                                                                                                                                                                                    |
-| :------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `architect.md` | Opus em `xhigh`: spec, design e plano depois das decisões tomadas; código que mexe com dinheiro, corretora, pagamento, segredo, login ou sessão; depuração depois de duas tentativas falhas. |
-| `executor.md`  | Opus em `high`: uma feature, um bugfix ou uma tarefa de plano aprovado, com o teste antes do código. Tarefas independentes podem rodar em paralelo, uma por agente.                          |
-| `scribe.md`    | Opus em `medium`: a documentação que acompanha o código (CHANGELOG, `CHECKLIST.md`, README, guias, `.env.example`). Não mexe em código nem em teste.                                         |
-| `reviewer.md`  | Fable em `high`, só leitura: a revisão final independente de um plano, de um branch ou de um diff grande, e a passada antes de dinheiro real ou produção. Só reporta, nunca corrige.          |
+| Arquivo        | O que muda                                                                                                                                                                                                            |
+| :------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `architect.md` | Opus em `xhigh`: spec, design e plano depois das decisões tomadas; código que mexe com dinheiro, corretora, pagamento, segredo, login ou sessão; depuração depois de duas tentativas falhas.                          |
+| `executor.md`  | Opus em `high`: uma feature, um bugfix ou uma tarefa de plano aprovado, com o teste antes do código. Tarefas independentes podem rodar em paralelo, uma por agente. Lê o `ARCHITECTURE.md` do projeto antes de mexer. |
+| `scribe.md`    | Opus em `medium`: a documentação que acompanha o código (CHANGELOG, `CHECKLIST.md`, README, guias, `ARCHITECTURE.md`, `.env.example`). Não mexe em código nem em teste.                                               |
+| `reviewer.md`  | Fable em `high`, só leitura: a revisão final independente de um plano, de um branch ou de um diff grande, e a passada antes de dinheiro real ou produção. Só reporta, nunca corrige.                                  |
 
 > ℹ️ O Claude Code só carrega agente novo ou alterado numa sessão nova. O `advisorModel` do `settings.json` fica em `opus`: os agentes Opus herdam esse advisor, e o `reviewer` fica sem, porque o advisor precisa ser pelo menos do nível do modelo que o consulta.
 

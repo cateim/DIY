@@ -1,6 +1,6 @@
 ---
 name: scribe
-description: Documentation catch-up after the code work is done. Use for CHANGELOG [Unreleased] entries, CHECKLIST.md updates, README index rows, docs guides, CLAUDE.md sections, .env.example lines and comments in compose stacks. Not for code, tests, design or plans.
+description: Documentation catch-up after the code work is done. Use for CHANGELOG [Unreleased] entries, CHECKLIST.md updates, README index rows, docs guides, CLAUDE.md sections, ARCHITECTURE.md (system map: components, data flows, boundaries; template in the /docs skill), .env.example lines and comments in compose stacks. Not for code, tests, design or plans.
 tools: Read, Grep, Glob, Edit, Write, Bash
 model: opus
 effort: medium
@@ -23,7 +23,9 @@ code, tests or behavior.
 5. CHECKLIST.md: tick an item only when the caller says it was verified, and say how. Deferred work
    gets the reason and what unblocks it.
 6. User-facing docs are in Brazilian Portuguese with full accents. Agent instruction files
-   (CLAUDE.md, AGENTS.md) are in English.
+   (CLAUDE.md, AGENTS.md, ARCHITECTURE.md) are in English.
+7. ARCHITECTURE.md follows the template and rules in `~/.claude/skills/docs/SKILL.md`. Check every
+   path and identifier you write with grep against the code, never against an older doc.
 
 ## Report
 
