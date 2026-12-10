@@ -6,7 +6,10 @@
 # Authelia (AUTHELIA_SESSION_SECRET, AUTHELIA_STORAGE_ENCRYPTION_KEY,
 # AUTHELIA_IDENTITY_VALIDATION_RESET_PASSWORD_JWT_SECRET,
 # AUTHELIA_AUTHENTICATION_BACKEND_LDAP_PASSWORD) — ver a stack e o .env.
-# Por isso NÃO usamos o filtro `template`/${VAR} (que some no Authelia 4.40).
+# Os dois segredos do provedor OIDC (a chave RSA e o hmac_secret) vêm de arquivos
+# em /config/secrets/, lidos pelo filtro `template` (X_AUTHELIA_CONFIG_FILTERS=template
+# na stack). O filtro `template` é estável; o que saiu no 4.40 foi o `expand-env`
+# (o ${VAR} dentro do arquivo), que continuamos sem usar.
 #
 # Grave este arquivo em /srv/authelia/config/configuration.yml no host.
 # ============================================================================
@@ -134,6 +137,43 @@ notifier:
     sender: 'Self-Labs <no-reply@selflabs.org>'   # remetente em domínio VERIFICADO no Resend
     identifier: 'selflabs.org'                    # HELO/EHLO
     subject: '[Self-Labs] {title}'
+
+# Provedor OpenID Connect: deixa apps FORA do Caddy (ex.: o Worker do café na
+# Cloudflare) usarem este login. Os segredos vêm de arquivos (filtro template):
+#   /config/secrets/oidc-hmac        openssl rand -hex 64
+#   /config/secrets/oidc-jwks.pem    openssl genrsa 2048
+# Guia: docs/authelia.md, Parte 7.1.
+identity_providers:
+  oidc:
+    hmac_secret: {{ secret "/config/secrets/oidc-hmac" | msquote }}
+    jwks:
+      - key_id: 'selflabs-rs256'
+        algorithm: 'RS256'
+        use: 'sig'
+        key: {{ secret "/config/secrets/oidc-jwks.pem" | mindent 10 "|" | msquote }}
+    authorization_policies:
+      # Painel do café: só o grupo cafe-admin do lldap, sempre com senha + TOTP.
+      cafe-admin:
+        default_policy: 'deny'
+        rules:
+          - policy: 'two_factor'
+            subject: 'group:cafe-admin'
+    clients:
+      # Painel de pedidos de café do 3º CPOR (Cloudflare Worker, repositório cateim/cafe).
+      # Cliente público com PKCE: não há client_secret para guardar no Worker.
+      - client_id: 'cafe'
+        client_name: 'Pedidos de Café 3º CPOR'
+        public: true
+        authorization_policy: 'cafe-admin'
+        consent_mode: 'implicit'
+        require_pkce: true
+        pkce_challenge_method: 'S256'
+        redirect_uris:
+          - 'https://cafe.selflabs.org/api/auth/callback'
+        scopes: ['openid', 'profile', 'email', 'groups']
+        response_types: ['code']
+        grant_types: ['authorization_code']
+        token_endpoint_auth_method: 'none'
 
 # 2FA por TOTP (Google Authenticator, Aegis, 2FAS, etc.). O usuário registra o
 # app no portal auth.selflabs.org; o código de verificação do registro sai pelo

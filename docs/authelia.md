@@ -141,10 +141,62 @@ A `logo.png` é o logo da Self-Labs (digital e escrita) em fundo transparente, 5
 
 Adicione uma regra em `access_control` na config (`one_factor` = só senha, ou `two_factor` = senha + TOTP) e um bloco `import authelia` no Caddyfile — passo a passo em **[caddy → Parte 4](./caddy.md#parte-4-proteger-um-app-novo-o-reuso)**.
 
+## Parte 7.1: Login de apps por OpenID Connect (OIDC)
+
+O forward-auth só protege o que passa pelo Caddy. Um app que roda fora dele, como o **painel de pedidos de café** (`cafe.selflabs.org/admin`, um Worker da Cloudflare do repositório `cateim/cafe`), usa o Authelia como **provedor OpenID Connect**: o app manda o usuário para `auth.selflabs.org`, o Authelia faz o login com a mesma senha do lldap e o mesmo TOTP, e devolve quem entrou e os grupos.
+
+O bloco `identity_providers.oidc` de [`authelia.yml`](../assets/configs/authelia.yml) já traz o cliente `cafe`: público, com PKCE (não existe `client_secret` para guardar no app), consentimento implícito e a política `cafe-admin`, que só deixa entrar quem está no grupo `cafe-admin` do lldap, sempre com senha + TOTP. O app confere o grupo de novo do lado dele.
+
+### 1. Segredos do provedor (via SSH, uma vez)
+
+O provedor tem dois segredos próprios, a chave RSA que assina os tokens e o `hmac_secret`. Eles ficam em arquivos dentro do volume do Authelia, lidos pelo filtro `template` (`{{ secret "..." }}`):
+
+```bash
+sudo install -d -m 700 -o 1000 -g 1000 /srv/authelia/config/secrets
+sudo openssl genrsa -out /srv/authelia/config/secrets/oidc-jwks.pem 2048
+openssl rand -hex 64 | sudo tee /srv/authelia/config/secrets/oidc-hmac >/dev/null
+sudo chown 1000:1000 /srv/authelia/config/secrets/*
+sudo chmod 600 /srv/authelia/config/secrets/*
+```
+
+> 💾 Os dois arquivos entram no backup de `/srv/authelia`. Perder a chave RSA só obriga os apps a logar de novo; não há dado cifrado com ela.
+
+### 2. Ligar o filtro `template` (stack)
+
+A stack de [`authelia.yml`](../assets/stacks/authelia.yml) tem `X_AUTHELIA_CONFIG_FILTERS: "template"` no `authelia`. Faça o redeploy da stack **antes** de gravar o config novo: com o filtro ligado, o config antigo (sem `{{ }}`) continua subindo igual, mas o config novo sem o filtro derruba o Authelia.
+
+### 3. Gravar o config e validar
+
+Grave o [`authelia.yml`](../assets/configs/authelia.yml) atualizado em `/srv/authelia/config/configuration.yml`, valide e reinicie:
+
+```bash
+docker exec authelia authelia validate-config --config /config/configuration.yml
+docker restart authelia
+curl -s https://auth.selflabs.org/.well-known/openid-configuration | head -c 300; echo
+```
+
+O `validate-config` precisa responder `Configuration parsed and loaded successfully without errors.`; se acusar erro, **não** reinicie (o Authelia em execução segue com o config antigo na memória). O `curl` final deve mostrar `"issuer":"https://auth.selflabs.org"`.
+
+> ⚠️ Um erro aqui derruba o login de **todos** os `*.selflabs.org`. Guarde uma cópia do `configuration.yml` anterior antes de sobrescrever (`sudo cp configuration.yml configuration.yml.bak`) para voltar em segundos.
+
+### 4. Quem entra no painel do café (lldap)
+
+Em `https://users.selflabs.org`:
+
+1. Crie o grupo **`cafe-admin`**.
+2. Crie os usuários que faltam (e-mail real, senha inicial forte). No primeiro acesso, cada um registra o TOTP no portal; o código de registro chega por e-mail (Parte 5).
+3. Ponha no grupo `cafe-admin` quem administra os pedidos.
+
+Para tirar alguém, basta removê-lo do grupo. A sessão do painel dura até 12 h; para derrubar todas na hora, apague a linha `sessao_hmac` da tabela `segredos` no D1 do café.
+
+### 5. Testar
+
+Abra `https://cafe.selflabs.org/admin/` numa janela anônima: deve ir para `auth.selflabs.org`, pedir senha e TOTP e voltar ao painel com o seu e-mail no topo. Um usuário fora do grupo cai na página "Sem permissão" do próprio café.
+
 ## Parte 8: Atualizar e backup
 
 - **Atualizar:** Portainer → stack `authelia` → **Re-pull image and redeploy**. As três imagens são rolling (`authelia:latest`, `lldap:stable` e `redis:8-alpine`), e o redeploy comum reaproveita o cache sem baixar versão nova. Se um salto de versão quebrar a configuração, fixe a tag anterior (ex.: `:4.39`) na stack, redeploy, e volte para `:latest` depois de ajustar a config.
-- **Backup:** `/srv/authelia` (SQLite do Authelia + `users.db` do lldap + config + `dump.rdb` das sessões) **+** os 8 segredos. Restaurar os dois recompõe tudo. Sem o `dump.rdb`, o único efeito é pedir login de novo.
+- **Backup:** `/srv/authelia` (SQLite do Authelia + `users.db` do lldap + config + `secrets/` do OIDC + `dump.rdb` das sessões) **+** os 8 segredos. Restaurar os dois recompõe tudo. Sem o `dump.rdb`, o único efeito é pedir login de novo.
 
 ## Troubleshooting
 
@@ -157,6 +209,9 @@ Adicione uma regra em `access_control` na config (`one_factor` = só senha, ou `
 | E-mail (reset/2FA) não chega            | Domínio do `sender` não verificado no Resend, ou API key errada   | `sender` num domínio verde no Resend; `AUTHELIA_NOTIFIER_SMTP_PASSWORD` = API key `re_...`; `docker logs authelia 2>&1 \| grep -i smtp`                           |
 | Reset de senha falha (sem permissão)    | Conta `authelia` é `lldap_strict_readonly`                        | Mova a `authelia` para `lldap_password_manager` na UI do lldap (ou resete você mesmo como admin)                                                                  |
 | 2FA não registra                        | SMTP não entrega o código de verificação                          | Ver a linha de e-mail acima — sem SMTP não há como registrar o TOTP                                                                                               |
+| Authelia não sobe depois do bloco OIDC | Filtro `template` desligado, ou arquivo em `/config/secrets` ilegível | Confira `X_AUTHELIA_CONFIG_FILTERS=template` na stack e `chown 1000:1000` + `chmod 600` nos dois arquivos; volte o `configuration.yml.bak` enquanto corrige |
+| Painel do café: "Sem permissão" | Usuário fora do grupo `cafe-admin` | Ponha o usuário no grupo na UI do lldap e entre de novo |
+| Painel do café: "Login recusado" | Política `cafe-admin` negou (sem grupo ou sem TOTP) | Grupo no lldap e TOTP registrado no portal |
 | Desloga mesmo com "Lembrar-me"          | Sessão fora do Redis (config sem `session.redis`), ou `dump.rdb` perdido | `docker exec auth-redis redis-cli dbsize` maior que 0 depois de logar; confira o bloco `session.redis` em `/srv/authelia/config/configuration.yml` |
 | Authelia não sobe depois do Redis       | `auth-redis` fora do ar ou sem permissão em `/srv/authelia/redis` | `docker logs auth-redis`; `sudo chown -R 1000:1000 /srv/authelia/redis`                                                                                     |
 
@@ -173,10 +228,13 @@ Adicione uma regra em `access_control` na config (`one_factor` = só senha, ou `
 | :-------------- | :--------------------------- | :------------------------------------ |
 | Portal de login | `https://auth.selflabs.org`  | usuário do lldap                      |
 | UI de usuários  | `https://users.selflabs.org` | `admin` / `LLDAP_LDAP_ADMIN_PASSWORD` |
+| Descoberta OIDC | `https://auth.selflabs.org/.well-known/openid-configuration` | pública |
 
 ## Referências
 
 - [Authelia — documentação](https://www.authelia.com/configuration/prologue/introduction/)
 - [Authelia — backend LDAP (lldap)](https://www.authelia.com/reference/guides/ldap/)
+- [Authelia — provedor OpenID Connect](https://www.authelia.com/configuration/identity-providers/openid-connect/provider/)
+- [Authelia — filtro `template` e secrets em arquivo](https://www.authelia.com/configuration/methods/files/)
 - [lldap — GitHub](https://github.com/lldap/lldap)
 - [Caddy (reverse proxy) — este repo](./caddy.md)
