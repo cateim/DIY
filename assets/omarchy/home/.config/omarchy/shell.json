@@ -109,12 +109,12 @@
   "dock": {
     "pinned": [
       "folio",
-      "foot",
-      "omacalc",
-      "omawrite",
       "google-chrome",
-      "com.anthropic.Claude",
+      "omacalc",
+      "obsidian",
+      "foot",
       "antigravity-ide",
+      "com.anthropic.Claude",
       "chrome-cfccoalechlhcpalhfoldmfmfaobcccd-Default"
     ],
     "visibility": "hidden"

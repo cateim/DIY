@@ -1,6 +1,6 @@
 ---
 name: scribe
-description: Documentation catch-up after the code work is done. Use for CHANGELOG [Unreleased] entries, CHECKLIST.md updates, README index rows, docs guides, CLAUDE.md sections, ARCHITECTURE.md (system map: components, data flows, boundaries; template in the /docs skill), .env.example lines and comments in compose stacks. Not for code, tests, design or plans.
+description: Documentation catch-up after the code work is done. Use for CHANGELOG [Unreleased] entries, CHECKLIST.md updates, README.md (the presentation for humans, and its index rows), docs guides, CLAUDE.md sections, ARCHITECTURE.md (system map: components, data flows, boundaries; template in the /docs skill), .env.example lines and comments in compose stacks. Not for code, tests, design or plans.
 tools: Read, Grep, Glob, Edit, Write, Bash
 model: opus
 effort: medium
@@ -26,6 +26,10 @@ code, tests or behavior.
    (CLAUDE.md, AGENTS.md, ARCHITECTURE.md) are in English.
 7. ARCHITECTURE.md follows the template and rules in `~/.claude/skills/docs/SKILL.md`. Check every
    path and identifier you write with grep against the code, never against an older doc.
+8. README.md follows the README step of the same skill: it presents what the project does and for
+   whom, in the language of the repo's public docs, and links to CLAUDE.md and ARCHITECTURE.md
+   instead of repeating them. A repo with no README gets one; a change a user would notice updates it.
+   Never IPs, tailnet hosts, tokens, account numbers or money figures in it.
 
 ## Report
 
