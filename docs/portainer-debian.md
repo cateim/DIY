@@ -125,7 +125,8 @@ A saída é `setup_token=` seguido de 64 caracteres hexadecimais. Copie só o qu
     - (Substitua `IP_DO_SEU_DEBIAN` pelo IP do seu servidor).
     - Se preferir acessar via HTTPS, use `https://IP_DO_SEU_DEBIAN:9443`. Nesse caso, o navegador exibirá um aviso de certificado autoassinado, clique em "Avançado" e "Aceitar o risco".
 3.  Preencha **Username** e **Password** (mínimo de 12 caracteres), cole o token no campo **Setup token** e clique em **Create user**.
-4.  Selecione a opção "Gerenciar o ambiente Docker local" e clique em "Conectar".
+4.  Na tela **Set up Edge Compute**, deixe **Enable Edge Compute features** desligado e clique em **Skip**. O Edge Compute serve para um Portainer central gerenciar servidores que ele não alcança (atrás de NAT, com agente e túnel reverso); aqui o Portainer gerencia o Docker da própria máquina. Dá para ligar depois em **Settings**, se um dia for preciso. Telas vistas no Portainer CE 2.45.5 LTS em 11/12/2026.
+5.  Na tela **Environment Wizard** (**Quick Setup**), clique em **Get Started**: é o Docker local, em que o próprio Portainer roda, e ele já aparece conectado. O **Add Environments** é para ligar outros servidores e não entra aqui.
 
 Pronto! Seu ambiente Docker e Portainer está 100% operacional. 🚀
 
